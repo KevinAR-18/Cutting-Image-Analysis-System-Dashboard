@@ -186,7 +186,7 @@ class MainWindow(QMainWindow):
 
     # ================= initUI (BASELINE – TIDAK DIHAPUS) =================
     def initUI(self):
-        self.setWindowTitle("PDU Dashboard")
+        self.setWindowTitle("Cutting Image Analysis System Dashboard")
 
     # ================= resource_path (BASELINE) =================
     def resource_path(self, relative_path):
