@@ -1,0 +1,32 @@
+# Environment Python (besar, khusus per komputer, memuat path user)
+.venv/
+venv/
+env/
+pdu-env/
+
+# Cache Python (menyimpan path lokal di dalamnya)
+__pycache__/
+*.py[cod]
+
+# Foto hasil tombol Capture
+capture/
+
+# Rahasia dan konfigurasi lokal
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+.claude/settings.local.json
+
+# Log, arsip, editor, dan sistem operasi
+*.log
+*.zip
+*.rar
+*.7z
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
