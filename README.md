@@ -1,8 +1,8 @@
-# PDU Dashboard: Cutting Image Analysis System
+# Cutting Image Analysis System Dashboard
 
 Aplikasi desktop Python (PySide6) untuk Raspberry Pi. Fungsinya mengendalikan sumbu X/Y/Z, lensa, pompa, dan servo UV dari satu layar sentuh atau monitor 1024×600, sambil menampilkan gambar kamera secara langsung.
 
-![Demo PDU Dashboard](docs/demo.gif)
+![Demo Cutting Image Analysis System Dashboard](docs/demo.gif)
 
 > Screenshot dan GIF di halaman ini direkam di PC Windows dari widget asli aplikasi. Hardware, gambar kamera, kursor, dan alamat IP adalah **simulasi**. Di Raspberry Pi, bentuk huruf bisa sedikit berbeda karena font Segoe UI biasanya tidak tersedia.
 

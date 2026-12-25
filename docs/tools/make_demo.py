@@ -1,4 +1,4 @@
-"""Buat screenshot dan GIF demo "PDU Dashboard" di PC tanpa hardware Raspberry Pi.
+"""Buat screenshot dan GIF demo "Cutting Image Analysis System Dashboard" di PC tanpa hardware Raspberry Pi.
 
 GPIO, PCA9685, serial, kamera, alamat IP, dan shutdown diganti tiruan di dalam
 proses ini saja; kode aplikasi tidak diubah. Yang direkam adalah widget asli
