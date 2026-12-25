@@ -1,0 +1,8 @@
+# Untuk Raspberry Pi (lihat README.md bagian Instalasi)
+PySide6
+opencv-python-headless
+numpy
+pyserial
+gpiozero
+adafruit-blinka
+adafruit-circuitpython-pca9685
