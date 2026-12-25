@@ -1,119 +1,118 @@
 # Cutting Image Analysis System Dashboard
 
-Aplikasi desktop Python (PySide6) untuk Raspberry Pi. Fungsinya mengendalikan sumbu X/Y/Z, lensa, pompa, dan servo UV dari satu layar sentuh atau monitor 1024×600, sambil menampilkan gambar kamera secara langsung.
+A Python (PySide6) desktop application for Raspberry Pi. It controls the X/Y/Z axes, the lens, the pump, and the UV servo from a single 1024×600 touchscreen or monitor, while showing a live camera view.
 
-![Demo Cutting Image Analysis System Dashboard](docs/demo.gif)
+![Cutting Image Analysis System Dashboard demo](docs/demo.gif)
 
-> Screenshot dan GIF di halaman ini direkam di PC Windows dari widget asli aplikasi. Hardware, gambar kamera, kursor, dan alamat IP adalah **simulasi**. Di Raspberry Pi, bentuk huruf bisa sedikit berbeda karena font Segoe UI biasanya tidak tersedia.
+> The screenshots and GIF on this page were recorded on a Windows PC from the application's real widgets. The hardware, camera image, cursor, and IP address are **simulated**. On a Raspberry Pi, text may look slightly different because the Segoe UI font is usually not available.
 
-## Tentang proyek
+## About the project
 
 | | |
 |---|---|
-| Proyek | PDU (Parama Data Unit) |
-| Periode | November 2025 – Januari 2026 |
+| Project | PDU (Parama Data Unit) |
+| Period | November 2025 – January 2026 |
 
-## Daftar isi
+## Table of contents
 
-- [Tentang proyek](#tentang-proyek)
-- [Fitur](#fitur)
-- [Screenshot](#screenshot)
-- [Hardware dan pin](#hardware-dan-pin)
-- [Protokol serial](#protokol-serial)
-- [Instalasi di Raspberry Pi](#instalasi-di-raspberry-pi)
-- [Menjalankan](#menjalankan)
-- [Struktur proyek](#struktur-proyek)
-- [Membuat ulang screenshot dan GIF](#membuat-ulang-screenshot-dan-gif)
-- [Keterbatasan yang diketahui](#keterbatasan-yang-diketahui)
+- [About the project](#about-the-project)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Hardware and pinout](#hardware-and-pinout)
+- [Serial protocol](#serial-protocol)
+- [Installation on Raspberry Pi](#installation-on-raspberry-pi)
+- [Running the app](#running-the-app)
+- [Project structure](#project-structure)
+- [Known limitations](#known-limitations)
 
-## Fitur
+## Features
 
-| Kontrol | Cara pakai | Yang terjadi |
+| Control | Action | Result |
 |---|---|---|
-| Left / Right, Up / Down (X dan Y) | Tahan | Mengirim perintah gerak lewat serial, berhenti saat dilepas |
-| Up / Down (Z) | Tahan | Sama, untuk sumbu Z |
-| Lens + / Lens - | Tahan | Memutar motor stepper lensa (ULN2003) |
-| Pump | Tahan | Pompa menyala selama ditekan, indikator jadi hijau |
-| UV Lens | Klik (toggle) | Servo pindah ke 90° (ON) atau 0° (OFF) |
-| Capture | Klik | Menyimpan frame kamera ke `capture/capture_YYYYMMDD_HHMMSS.jpg` |
-| Shutdown | Klik, lalu konfirmasi | Membereskan hardware lalu menjalankan `sudo shutdown now` |
-| Minimize / Close | Klik | Jendela tanpa bingkai; bisa digeser lewat bar judul |
+| Left / Right, Up / Down (X and Y) | Hold | Sends a move command over serial, stops on release |
+| Up / Down (Z) | Hold | Same, for the Z axis |
+| Lens + / Lens - | Hold | Turns the lens stepper motor (ULN2003) |
+| Pump | Hold | Pump runs while pressed, indicator turns green |
+| UV Lens | Click (toggle) | Servo moves to 90° (ON) or 0° (OFF) |
+| Capture | Click | Saves the camera frame to `capture/capture_YYYYMMDD_HHMMSS.jpg` |
+| Shutdown | Click, then confirm | Cleans up the hardware, then runs `sudo shutdown now` |
+| Minimize / Close | Click | Frameless window; drag it by the title bar |
 
-Bar atas menampilkan jam dan tanggal. Bar bawah menampilkan alamat IP perangkat.
+The top bar shows the time and date. The bottom bar shows the device's IP address. The confirmation dialog for Shutdown is in Indonesian.
 
-## Screenshot
+## Screenshots
 
-| Tampilan awal | Menggerakkan sumbu |
+| Start screen | Moving an axis |
 |---|---|
-| ![Tampilan awal](docs/screenshots/01-dashboard.png) | ![Gerak sumbu](docs/screenshots/02-gerak-sumbu.png) |
+| ![Start screen](docs/screenshots/01-dashboard.png) | ![Moving an axis](docs/screenshots/02-gerak-sumbu.png) |
 
-| Pompa aktif | UV lens aktif |
+| Pump active | UV lens active |
 |---|---|
-| ![Pompa aktif](docs/screenshots/03-pompa-aktif.png) | ![UV lens aktif](docs/screenshots/04-uv-lens-aktif.png) |
+| ![Pump active](docs/screenshots/03-pompa-aktif.png) | ![UV lens active](docs/screenshots/04-uv-lens-aktif.png) |
 
-## Hardware dan pin
+## Hardware and pinout
 
-- Raspberry Pi dengan layar 1024×600
-- Kamera yang terbaca sebagai perangkat V4L2 indeks 0 (misalnya webcam atau mikroskop USB)
-- Driver stepper ULN2003 dan motor untuk lensa
-- Modul servo PCA9685 (I2C) dan servo untuk UV lens
-- Rangkaian driver pompa (jangan sambungkan pompa langsung ke GPIO)
-- Kontroler sumbu X/Y/Z yang tersambung lewat USB serial
+- Raspberry Pi with a 1024×600 display
+- A camera exposed as V4L2 device index 0 (for example a USB webcam or USB microscope)
+- ULN2003 stepper driver and motor for the lens
+- PCA9685 servo module (I2C) and a servo for the UV lens
+- Pump driver circuit (do not connect the pump directly to a GPIO pin)
+- X/Y/Z axis controller connected over USB serial
 
-Nomor GPIO memakai penomoran **BCM**.
+GPIO numbers use **BCM** numbering.
 
-| Fungsi | GPIO (BCM) | Pin fisik |
+| Function | GPIO (BCM) | Physical pin |
 |---|---|---|
 | ULN2003 IN1 | 14 | 8 |
 | ULN2003 IN2 | 15 | 10 |
 | ULN2003 IN3 | 9 | 21 |
 | ULN2003 IN4 | 10 | 19 |
-| Pompa | 18 | 12 |
+| Pump | 18 | 12 |
 | PCA9685 SDA | 2 | 3 |
 | PCA9685 SCL | 3 | 5 |
 
-Servo UV ada di **channel 0** PCA9685, 50 Hz, pulsa 500–2500 µs. Stepper lensa digerakkan satu koil bergantian dengan jeda 2 ms per langkah.
+The UV servo is on PCA9685 **channel 0**, 50 Hz, 500–2500 µs pulse. The lens stepper energizes one coil at a time with a 2 ms delay per step.
 
-> GPIO 14/15 juga dipakai UART, dan GPIO 9/10 dipakai SPI. Matikan **serial console** dan **SPI** supaya tidak bentrok.
+> GPIO 14/15 are also used by UART, and GPIO 9/10 by SPI. Disable the **serial console** and **SPI** to avoid conflicts.
 
-## Protokol serial
+## Serial protocol
 
-Port `/dev/ttyUSB0`, 115200 baud, tiap perintah diakhiri `\n`.
+Port `/dev/ttyUSB0`, 115200 baud, every command ends with `\n`.
 
-| Sumbu | Mulai gerak positif | Mulai gerak negatif | Berhenti |
+| Axis | Start positive move | Start negative move | Stop |
 |---|---|---|---|
 | X | `x+_on` (Right) | `x-_on` (Left) | `x_off` |
 | Y | `y+_on` (Up) | `y-_on` (Down) | `y_off` |
 | Z | `z+_on` (Up) | `z-_on` (Down) | `z_off` |
 
-Firmware penerima perintah ini tidak ada di folder proyek. Kalau port serial tidak ditemukan, aplikasi tetap terbuka dan tombol sumbu tidak mengirim apa-apa.
+The firmware that receives these commands is not part of this repository. If the serial port is not found, the app still opens and the axis buttons send nothing.
 
-## Instalasi di Raspberry Pi
+## Installation on Raspberry Pi
 
-> Langkah di bagian ini disusun dari isi kode dan **belum diuji di Raspberry Pi**.
+> These steps were derived from the source code and **have not been tested on a Raspberry Pi**.
 
-1. Aktifkan I2C, matikan serial console dan SPI:
+1. Enable I2C, and disable the serial console and SPI:
 
    ```bash
    sudo raspi-config
    ```
 
-   Menu *Interface Options*: **I2C** aktif, **SPI** nonaktif, **Serial Port** → login shell **tidak**.
+   In *Interface Options*: **I2C** enabled, **SPI** disabled, **Serial Port** → login shell **No**.
 
-2. Pasang paket sistem:
+2. Install the system packages:
 
    ```bash
    sudo apt update
    sudo apt install python3-venv python3-lgpio libxcb-cursor0
    ```
 
-3. Beri akses serial, kamera, GPIO, dan I2C ke user, lalu login ulang:
+3. Give your user access to serial, camera, GPIO, and I2C, then log in again:
 
    ```bash
    sudo usermod -aG dialout,video,gpio,i2c $USER
    ```
 
-4. Buat environment baru. `--system-site-packages` dipakai supaya `lgpio` dari sistem terbaca:
+4. Create a new environment. `--system-site-packages` makes the system's `lgpio` visible:
 
    ```bash
    python3 -m venv --system-site-packages ~/pdu-env
@@ -121,89 +120,59 @@ Firmware penerima perintah ini tidak ada di folder proyek. Kalau port serial tid
    pip install -r requirements.txt
    ```
 
-   Folder `.venv` bawaan proyek dibuat di Windows dan **tidak bisa dipakai** di Linux.
-
-5. Tombol Shutdown butuh `sudo shutdown` tanpa password. Kalau user Anda masih diminta password, tambahkan aturan ini lewat `sudo visudo` (ganti `namauser`):
+5. The Shutdown button needs `sudo shutdown` without a password. If your user is still asked for one, add this rule with `sudo visudo` (replace `username`):
 
    ```text
-   namauser ALL=(root) NOPASSWD: /usr/sbin/shutdown
+   username ALL=(root) NOPASSWD: /usr/sbin/shutdown
    ```
 
-## Menjalankan
+## Running the app
 
-Jalankan dari folder proyek, karena folder `capture/` dibuat relatif terhadap folder kerja:
+Run it from the project folder, because the `capture/` folder is created relative to the working directory:
 
 ```bash
 source ~/pdu-env/bin/activate
 python main.py
 ```
 
-Kalau jendela tidak bisa digeser di desktop Wayland, coba:
+If the window cannot be dragged on a Wayland desktop, try:
 
 ```bash
 QT_QPA_PLATFORM=xcb python main.py
 ```
 
-Konfigurasi (port serial, baud, pin pompa, sudut servo, folder capture) ada di bagian atas [`main.py`](main.py).
+The configuration (serial port, baud rate, pump pin, servo angles, capture folder) is at the top of [`main.py`](main.py).
 
-## Struktur proyek
+## Project structure
 
 ```text
 .
-├── main.py               Program utama: UI, kamera, serial, GPIO, servo
-├── ui_mainwindow.py      Hasil konversi pdu.ui (jangan diedit manual)
-├── pdu.ui                Desain Qt Designer
-├── ui_functions.py       Geser dan maximize jendela
-├── uv_setup.py           Memasang tombol toggle UV ke layout
+├── main.py               Main program: UI, camera, serial, GPIO, servo
+├── ui_mainwindow.py      Generated from pdu.ui (do not edit by hand)
+├── pdu.ui                Qt Designer layout
+├── ui_functions.py       Window dragging and maximize
+├── uv_setup.py           Adds the UV toggle button to the layout
 ├── widgets/
-│   └── servo_button.py   Widget toggle beranimasi
-├── resources.qrc         Daftar ikon
-├── resources_rc.py       Ikon yang sudah dikompilasi
-├── images/               Ikon minimize dan close
+│   └── servo_button.py   Animated toggle widget
+├── resources.qrc         Icon list
+├── resources_rc.py       Compiled icons
+├── images/               Minimize and close icons
 ├── requirements.txt
-├── docs/                 Screenshot, GIF, dan skrip pembuatnya
-└── Unused File/          Versi lama dan contoh, tidak dipakai main.py
+├── docs/                 Screenshots and GIF
+└── Unused File/          Older versions and samples, not used by main.py
 ```
 
-Setelah mengubah `pdu.ui` atau ikon, buat ulang file Python-nya:
+After changing `pdu.ui` or the icons, regenerate the Python files:
 
 ```bash
 pyside6-uic pdu.ui -o ui_mainwindow.py
 pyside6-rcc resources.qrc -o resources_rc.py
 ```
 
-## Membuat ulang screenshot dan GIF
+## Known limitations
 
-Bisa dijalankan di PC tanpa hardware. Kode aplikasi tidak diubah; skrip mengganti GPIO, PCA9685, serial, kamera, alamat IP, dan shutdown dengan tiruan.
-
-```bash
-pip install PySide6 opencv-python numpy pillow
-python docs/tools/make_demo.py
-```
-
-### Kualitas warna GIF
-
-GIF hanya punya 256 warna. Supaya warna antarmuka tidak bergeser, skrip memakai satu palet untuk semua frame, menyimpan warna tema persis apa adanya, membagi sisa palet untuk warna halus (tepi huruf dan gambar kamera), dan tidak memakai dithering.
-
-Hasil rekaman terakhir, dibandingkan dengan frame asli sebelum dijadikan GIF:
-
-| Ukuran | Nilai |
-|---|---|
-| Durasi, resolusi, ukuran file | 10 detik (12,5 fps), 1024×600, sekitar 1 MB |
-| Warna unik di rekaman asli | sekitar 13.900 |
-| 41 warna tema yang diperiksa | 100% piksel persis sama |
-| Seluruh piksel yang identik | 90,4% |
-| Selisih warna (ΔE) rata-rata | 0,11 |
-| ΔE persentil 99,9 / maksimum | 7,6 / 22,7 |
-
-Selisih ΔE di bawah sekitar 2 umumnya sulit dilihat mata. Selisih yang lebih besar hanya ada di sebagian kecil piksel, terutama tepi garis dan huruf. Perbandingan visualnya:
-
-![Perbandingan warna asli dan GIF](docs/perbandingan-warna.png)
-
-## Keterbatasan yang diketahui
-
-- Tombol **Zeroing** dan **Go to Zero** belum terhubung ke fungsi apa pun.
-- Judulnya "Cutting Image Analysis System", tetapi belum ada kode analisis gambar; yang ada tampilan kamera dan capture.
-- Aplikasi gagal dibuka kalau PCA9685 tidak terbaca di I2C.
-- Label status hanya berganti warna untuk pompa (teksnya tetap "Pump: On/Off"). Label UV baru menampilkan ON/OFF setelah toggle pertama kali diklik.
-- Tombol Capture tidak memberi tanda bahwa foto sudah tersimpan.
+- The **Zeroing** and **Go to Zero** buttons are not connected to any function yet.
+- The title says "Cutting Image Analysis System", but there is no image analysis code yet; the app provides a camera view and capture only.
+- The app fails to start if the PCA9685 is not detected on I2C.
+- The pump status label only changes color (its text stays "Pump: On/Off"). The UV label shows ON/OFF only after the toggle has been clicked once.
+- The Capture button gives no feedback that the photo was saved.
