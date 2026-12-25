@@ -6,8 +6,16 @@ Aplikasi desktop Python (PySide6) untuk Raspberry Pi. Fungsinya mengendalikan su
 
 > Screenshot dan GIF di halaman ini direkam di PC Windows dari widget asli aplikasi. Hardware, gambar kamera, kursor, dan alamat IP adalah **simulasi**. Di Raspberry Pi, bentuk huruf bisa sedikit berbeda karena font Segoe UI biasanya tidak tersedia.
 
+## Tentang proyek
+
+| | |
+|---|---|
+| Proyek | PDU (Parama Data Unit) |
+| Periode | November 2025 – Januari 2026 |
+
 ## Daftar isi
 
+- [Tentang proyek](#tentang-proyek)
 - [Fitur](#fitur)
 - [Screenshot](#screenshot)
 - [Hardware dan pin](#hardware-dan-pin)
